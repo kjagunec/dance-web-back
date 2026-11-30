@@ -18,7 +18,7 @@ app.get('/api/courses', (req, res) => {
     res.json([
         {
             id: 1,
-            title: '<b>Početni</b> tečaj standardnih, latinskoameričkih i društvenih plesova (6 sati mjesečno) | PONEDJELJKOM',
+            title: 'Početni tečaj standardnih, latinskoameričkih i društvenih plesova (6 sati mjesečno) | PONEDJELJKOM',
             description: 'Disco fox, Salsa, Cha Cha Cha, Foxtrot, Rumba, Engleski valcer, Bečki valcer, Tango, Samba, Rock´n´Roll',
             time: '20:00 - 21:30h',
             day: 'PONEDJELJAK',
@@ -27,7 +27,7 @@ app.get('/api/courses', (req, res) => {
         },
         {
             id: 2,
-            title: '<b>Napredni</b> tečaj standardnih, latinskoameričkih i društvenih plesova (6 sati mjesečno) | PONEDJELJKOM',
+            title: 'Napredni tečaj standardnih, latinskoameričkih i društvenih plesova (6 sati mjesečno) | PONEDJELJKOM',
             description: 'Disco fox, Salsa, Cha Cha Cha, Foxtrot, Rumba, Engleski valcer, Bečki valcer, Tango, Samba, Rock´n´Roll',
             time: '20:00 - 21:30h',
             day: 'SRIJEDA',
