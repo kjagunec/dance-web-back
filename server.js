@@ -17,22 +17,36 @@ app.get('/', (req, res) => {
 app.get('/api/courses', (req, res) => {
     res.json([
         {
-            id: 1,
+            id: 2,
             title: 'Početni tečaj standardnih, latinskoameričkih i društvenih plesova (6 sati mjesečno) | PONEDJELJKOM',
             description: 'Disco fox, Salsa, Cha Cha Cha, Foxtrot, Rumba, Engleski valcer, Bečki valcer, Tango, Samba, Rock´n´Roll',
             time: '20:00 - 21:30h',
             day: 'PONEDJELJAK',
             location: 'Ilica 168, 1. kat',
-            price: 45
+            price: '45€ (za 4 termina po 1.5h)'
         },
         {
-            id: 2,
+            id: 3,
             title: 'Napredni tečaj standardnih, latinskoameričkih i društvenih plesova (6 sati mjesečno) | PONEDJELJKOM',
             description: 'Disco fox, Salsa, Cha Cha Cha, Foxtrot, Rumba, Engleski valcer, Bečki valcer, Tango, Samba, Rock´n´Roll',
             time: '20:00 - 21:30h',
             day: 'SRIJEDA',
             location: 'Ilica 168, 1. kat',
-            price: 45
+            price: '45€ (za 4 termina po 1.5h)'
+        }
+    ]);
+});
+
+app.get('/api/courses/private', (req, res) => {
+    res.json([
+        {
+            id: 1,
+            title: 'Privatni satovi za parove i mladence',
+            description: 'POPUST NA 5 SATI (200€) I NA 10 SATI (350€)',
+            time: 'Po dogovoru!',
+            day: 'Po dogovoru!',
+            location: 'Ilica 168, 1. kat',
+            price: '45€ za 1h'
         }
     ]);
 });
