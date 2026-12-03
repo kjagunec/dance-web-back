@@ -38,7 +38,7 @@ app.get('/api/courses', (req, res) => {
 });
 
 app.get('/api/courses/private', (req, res) => {
-    res.json([
+    res.json(
         {
             id: 1,
             title: 'Privatni satovi za parove i mladence',
@@ -48,7 +48,7 @@ app.get('/api/courses/private', (req, res) => {
             location: 'Ilica 168, 1. kat',
             price: '45€ za 1h'
         }
-    ]);
+    );
 });
 
 const PORT = process.env.PORT || 3000;
