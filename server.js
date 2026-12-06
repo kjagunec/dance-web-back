@@ -1,8 +1,14 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
+const { createClient } = require('@supabase/supabase-js');
 
 const app = express();
+const supabaseUrl = process.env.SUPABASE_URL;
+const supabaseKey = process.env.SUPABASE_PUBLISHABLE_KEY;
+const supabase = supabaseUrl && supabaseKey
+    ? createClient(supabaseUrl, supabaseKey)
+    : null;
 
 app.use(cors());
 app.use(express.json());
@@ -14,41 +20,58 @@ app.get('/', (req, res) => {
     });
 });
 
-app.get('/api/courses', (req, res) => {
-    res.json([
-        {
-            id: 2,
-            title: 'Početni tečaj standardnih, latinskoameričkih i društvenih plesova (6 sati mjesečno) | PONEDJELJKOM',
-            description: 'Disco fox, Salsa, Cha Cha Cha, Foxtrot, Rumba, Engleski valcer, Bečki valcer, Tango, Samba, Rock´n´Roll',
-            time: '20:00 - 21:30h',
-            day: 'PONEDJELJAK',
-            location: 'Ilica 168, 1. kat',
-            price: '45€ (za 4 termina po 1.5h)'
-        },
-        {
-            id: 3,
-            title: 'Napredni tečaj standardnih, latinskoameričkih i društvenih plesova (6 sati mjesečno) | PONEDJELJKOM',
-            description: 'Disco fox, Salsa, Cha Cha Cha, Foxtrot, Rumba, Engleski valcer, Bečki valcer, Tango, Samba, Rock´n´Roll',
-            time: '20:00 - 21:30h',
-            day: 'SRIJEDA',
-            location: 'Ilica 168, 1. kat',
-            price: '45€ (za 4 termina po 1.5h)'
+app.get('/api/courses', async (req, res) => {
+    if (!supabase) {
+        console.error('Supabase is not configured. Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY.');
+        return res.status(500).json({ error: 'Course data is unavailable' });
+    }
+
+    try {
+        const { data, error } = await supabase
+            .from('Course')
+            .select('*')
+            .neq('id', 1)
+            .order('id');
+
+        if (error) {
+            console.error('Failed to fetch courses from Supabase:', error);
+            return res.status(500).json({ error: 'Failed to fetch courses' });
         }
-    ]);
+
+        return res.json(data);
+    } catch (error) {
+        console.error('Failed to fetch courses from Supabase:', error);
+        return res.status(500).json({ error: 'Failed to fetch courses' });
+    }
 });
 
-app.get('/api/courses/private', (req, res) => {
-    res.json(
-        {
-            id: 1,
-            title: 'Privatni satovi za parove i mladence',
-            description: 'POPUST NA 5 SATI (200€) I NA 10 SATI (350€)',
-            time: 'Po dogovoru!',
-            day: 'Po dogovoru!',
-            location: 'Ilica 168, 1. kat',
-            price: '45€ za 1h'
+app.get('/api/courses/private', async (req, res) => {
+    if (!supabase) {
+        console.error('Supabase is not configured. Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY.');
+        return res.status(500).json({ error: 'Course data is unavailable' });
+    }
+
+    try {
+        const { data, error } = await supabase
+            .from('Course')
+            .select('*')
+            .eq('id', 1)
+            .maybeSingle();
+
+        if (error) {
+            console.error('Failed to fetch private course from Supabase:', error);
+            return res.status(500).json({ error: 'Failed to fetch private course' });
         }
-    );
+
+        if (!data) {
+            return res.status(404).json({ error: 'Private course not found' });
+        }
+
+        return res.json(data);
+    } catch (error) {
+        console.error('Failed to fetch private course from Supabase:', error);
+        return res.status(500).json({ error: 'Failed to fetch private course' });
+    }
 });
 
 const PORT = process.env.PORT || 3000;
