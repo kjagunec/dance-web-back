@@ -12,6 +12,7 @@ const supabase = supabaseUrl && supabaseKey
 
 app.use(cors());
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 app.get('/', (req, res) => {
     res.json({
@@ -71,6 +72,34 @@ app.get('/api/courses/private', async (req, res) => {
     } catch (error) {
         console.error('Failed to fetch private course from Supabase:', error);
         return res.status(500).json({ error: 'Failed to fetch private course' });
+    }
+});
+
+app.post('/api/submissions', async (req, res) => {
+    if (!supabase) {
+        console.error('Supabase is not configured. Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY.');
+        return res.status(500).json({ error: 'Submission service is unavailable' });
+    }
+
+    const submission = req.body;
+    if (!submission || typeof submission !== 'object' || Array.isArray(submission) || Object.keys(submission).length === 0) {
+        return res.status(400).json({ error: 'Submission data is required' });
+    }
+
+    try {
+        const { error } = await supabase
+            .from('Submission')
+            .insert(submission);
+
+        if (error) {
+            console.error('Failed to save submission to Supabase:', error);
+            return res.status(500).json({ error: 'Failed to save submission' });
+        }
+
+        return res.status(201).json({ message: 'Submission saved successfully' });
+    } catch (error) {
+        console.error('Failed to save submission to Supabase:', error);
+        return res.status(500).json({ error: 'Failed to save submission' });
     }
 });
 
