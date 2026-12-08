@@ -103,6 +103,34 @@ app.post('/api/submissions', async (req, res) => {
     }
 });
 
+app.post('/api/inquiries', async (req, res) => {
+    if (!supabase) {
+        console.error('Supabase is not configured. Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY.');
+        return res.status(500).json({ error: 'Inquiries service is unavailable' });
+    }
+
+    const inquiry = req.body;
+    if (!inquiry || typeof inquiry !== 'object' || Array.isArray(inquiry) || Object.keys(inquiry).length === 0) {
+        return res.status(400).json({ error: 'Inquiry data is required' });
+    }
+
+    try {
+        const { error } = await supabase
+            .from('Inquiry')
+            .insert(inquiry);
+
+        if (error) {
+            console.error('Failed to save inquiry to Supabase:', error);
+            return res.status(500).json({ error: 'Failed to save inquiry' });
+        }
+
+        return res.status(201).json({ message: 'Inquiry saved successfully' });
+    } catch (error) {
+        console.error('Failed to save inquiry to Supabase:', error);
+        return res.status(500).json({ error: 'Failed to save inquiry' });
+    }
+});
+
 const PORT = process.env.PORT || 3000;
 if (process.env.NODE_ENV !== 'production') {
     app.listen(PORT, () => {
